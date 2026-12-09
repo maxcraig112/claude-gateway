@@ -21,7 +21,7 @@ const (
 type Gateway struct {
 	// Claude Apps Gateway URL
 	URL string
-	// token is a gateway-issued bearer token. When empty, the keychain cache or a browser sign-in is used
+	// token is the gateway bearer token held in memory after the first successful Token call
 	token string
 	// expiryBuffer is how long before the cached token expires that a new one is generated, defaults to 10 minutes
 	expiryBuffer time.Duration
@@ -41,13 +41,6 @@ type Option func(*Gateway)
 func WithExpiryBuffer(buffer time.Duration) Option {
 	return func(g *Gateway) {
 		g.expiryBuffer = buffer
-	}
-}
-
-// WithToken uses a pre-issued gateway bearer token, skipping the keychain cache and browser sign-in.
-func WithToken(token string) Option {
-	return func(g *Gateway) {
-		g.token = token
 	}
 }
 
