@@ -1,0 +1,22 @@
+# Local OIDC provider for the test gateway.
+# Sign in as admin@example.com / password
+issuer: http://localhost:5556/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+enablePasswordDB: true
+oauth2:
+  skipApprovalScreen: true
+staticClients:
+  - id: claude-gateway
+    name: Claude apps gateway (local)
+    secret: local-dev-client-secret
+    redirectURIs:
+      - http://localhost:8080/oauth/callback
+staticPasswords:
+  - email: admin@example.com
+    # bcrypt of "password"
+    hash: "$2a$10$aKvnCQGu67fZiNHJFxTBWuEBj3788GQEId88c/U48GHSAx1lOG/c."
+    username: admin
+    userID: 08a8684b-db88-4b73-90a9-3cd1661f5466

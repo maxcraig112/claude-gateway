@@ -1,0 +1,43 @@
+# Local Claude apps gateway for testing. Start with `make up`.
+# The gateway shares Dex's network namespace so that http://localhost:5556
+# is the same issuer for both the gateway and your browser.
+services:
+  dex:
+    image: ghcr.io/dexidp/dex:v2.41.1
+    command: ["dex", "serve", "/etc/dex/config.yaml"]
+    volumes:
+      - ./local/dex.yaml:/etc/dex/config.yaml:ro
+    ports:
+      - "127.0.0.1:5556:5556" # Dex
+      - "127.0.0.1:8080:8080" # gateway (shares this network namespace)
+
+  gateway:
+    build: ./local
+    network_mode: "service:dex"
+    volumes:
+      - ./local/gateway.yaml:/etc/claude/gateway.yaml:ro
+    environment:
+      CLAUDE_GATEWAY_ALLOW_LOOPBACK: "1"
+      OIDC_CLIENT_SECRET: local-dev-client-secret
+      GATEWAY_JWT_SECRET: bG9jYWwtZGV2LWp3dC1zZWNyZXQtZG8tbm90LXVzZSE=
+      GATEWAY_POSTGRES_URL: postgres://gw:pw@postgres:5432/gateway?sslmode=disable
+      # Sign-in works with a dummy key; set a real one to test inference.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-sk-ant-local-dummy}
+    depends_on:
+      dex:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gw
+      POSTGRES_PASSWORD: pw
+      POSTGRES_DB: gateway
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gw -d gateway"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
