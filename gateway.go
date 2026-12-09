@@ -66,7 +66,7 @@ func New(url string, opts ...Option) *Gateway {
 	base := g.base()
 	g.oauthConfig = &oauth2.Config{
 		Endpoint: oauth2.Endpoint{
-			DeviceAuthURL: base + "/oauth/device/code",
+			DeviceAuthURL: base + "/oauth/device_authorization",
 			TokenURL:      base + "/oauth/token",
 			AuthStyle:     oauth2.AuthStyleInParams,
 		},
